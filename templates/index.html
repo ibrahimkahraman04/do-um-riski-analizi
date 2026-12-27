@@ -3,656 +3,1445 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Medikal AI — Doğum Riski Analiz Sistemi</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<title>Maternal AI — Doğum Riski Analiz Sistemi</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230D0D0F' stroke='%232E2E36'/%3E%3Cpolyline points='5,16 10,16 13,8 19,24 22,16 27,16' fill='none' stroke='%2300FF88' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg:         #0a0e14;
-    --surface:    #111820;
-    --surface2:   #182030;
-    --border:     #1e2e42;
-    --accent:     #00d4ff;
-    --accent2:    #ff4c6a;
-    --accent3:    #00ff9d;
-    --text:       #e8f0fe;
-    --muted:      #7a92b0;
-    --card-glow:  0 0 40px rgba(0,212,255,0.06);
-    --mono:       'Space Mono', monospace;
-    --serif:      'DM Serif Display', serif;
-    --sans:       'DM Sans', sans-serif;
+    --bg:             #050505;
+    --surface:        #0D0D0F;
+    --surface-subtle: #141417;
+    --border:         #222227;
+    --border-strong:  #2E2E36;
+
+    --text:           #F5F5F7;
+    --text-muted:     #9A9AA3;
+    --text-dim:       #686872;
+
+    --accent:         #00FF88;
+    --accent-hover:   #00E077;
+    --accent-tint:    rgba(0, 255, 136, 0.08);
+    --accent-border:  rgba(0, 255, 136, 0.30);
+
+    --risk-low:       #00FF88;
+    --risk-low-bg:    rgba(0, 255, 136, 0.08);
+    --risk-low-bd:    rgba(0, 255, 136, 0.28);
+
+    --risk-med:       #FFB020;
+    --risk-med-bg:    rgba(255, 176, 32, 0.08);
+    --risk-med-bd:    rgba(255, 176, 32, 0.30);
+
+    --risk-high:      #FF4545;
+    --risk-high-bg:   rgba(255, 69, 69, 0.08);
+    --risk-high-bd:   rgba(255, 69, 69, 0.32);
+
+    --sans:           'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --mono:           'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --radius-sm:      6px;
+    --radius-md:      10px;
+    --radius-lg:      12px;
   }
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
   body {
-    background: var(--bg);
+    background-color: var(--bg);
     color: var(--text);
     font-family: var(--sans);
-    font-weight: 300;
+    font-size: 14px;
+    line-height: 1.5;
     min-height: 100vh;
-    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
   }
 
-  /* ── GRID BACKGROUND ── */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
-    background-size: 48px 48px;
-    pointer-events: none;
-    z-index: 0;
+  .mono {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
   }
 
   /* ── HEADER ── */
-  header {
-    position: relative;
-    z-index: 10;
+  .site-header {
     border-bottom: 1px solid var(--border);
-    padding: 20px 48px;
+    background-color: var(--bg);
+  }
+
+  .header-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 16px 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    backdrop-filter: blur(10px);
-    background: rgba(10,14,20,0.85);
+    gap: 16px;
   }
-  .logo {
-    display: flex; align-items: center; gap: 14px;
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
-  .logo-icon {
-    width: 40px; height: 40px;
-    background: linear-gradient(135deg, var(--accent), #0057ff);
-    border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 22px;
-    box-shadow: 0 0 20px rgba(0,212,255,0.4);
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
   }
-  .logo-text { font-family: var(--mono); font-size: 14px; line-height: 1.4; }
-  .logo-text strong { color: var(--accent); font-size: 16px; display: block; }
-  .badge {
+
+  .brand-mark svg {
+    width: 16px;
+    height: 16px;
+    stroke: var(--accent);
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .brand-title {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background-color: var(--surface);
     font-family: var(--mono);
     font-size: 11px;
-    padding: 4px 10px;
-    border: 1px solid var(--accent);
-    color: var(--accent);
-    border-radius: 4px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    animation: pulse-border 3s ease infinite;
-  }
-  @keyframes pulse-border {
-    0%,100% { box-shadow: 0 0 0 0 rgba(0,212,255,0.3); }
-    50% { box-shadow: 0 0 12px 2px rgba(0,212,255,0.15); }
+    color: var(--text-muted);
+    white-space: nowrap;
   }
 
-  /* ── MAIN LAYOUT ── */
-  main {
-    position: relative; z-index: 1;
-    max-width: 1400px;
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* ── MAIN CONTAINER ── */
+  .container {
+    width: 100%;
+    max-width: 1240px;
     margin: 0 auto;
-    padding: 48px 48px 80px;
+    padding: 32px 24px 56px;
+    flex: 1;
   }
 
-  /* ── HERO ── */
-  .hero {
-    margin-bottom: 48px;
+  /* ── PAGE INTRO & METRICS ── */
+  .intro-bar {
     display: grid;
     grid-template-columns: 1fr auto;
-    align-items: start;
-    gap: 32px;
+    align-items: end;
+    gap: 24px;
+    margin-bottom: 28px;
   }
-  .hero h1 {
-    font-family: var(--serif);
-    font-size: clamp(32px, 4vw, 52px);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+
+  .intro-title {
+    font-size: clamp(22px, 2.6vw, 28px);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    line-height: 1.2;
   }
-  .hero h1 em { color: var(--accent); font-style: italic; }
-  .hero p { margin-top: 12px; color: var(--muted); font-size: 15px; max-width: 520px; }
+
+  .intro-desc {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--text-muted);
+    max-width: 600px;
+  }
 
   .metrics-strip {
-    display: flex; gap: 2px;
-    background: var(--border);
-    border-radius: 12px;
-    overflow: hidden;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(100px, 1fr));
     border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    overflow: hidden;
   }
-  .metric-pill {
-    background: var(--surface);
-    padding: 14px 20px;
-    text-align: center;
-    min-width: 90px;
+
+  .metric-cell {
+    padding: 12px 16px;
+    border-right: 1px solid var(--border);
   }
-  .metric-pill .val {
-    font-family: var(--mono);
-    font-size: 20px;
-    color: var(--accent3);
-    display: block;
+
+  .metric-cell:last-child {
+    border-right: none;
   }
-  .metric-pill .lbl {
-    font-size: 10px;
-    color: var(--muted);
+
+  .metric-label {
+    font-size: 11px;
+    color: var(--text-dim);
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    margin-top: 2px;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+
+  .metric-value {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .metric-value.accent {
+    color: var(--accent);
   }
 
   /* ── TABS ── */
   .tabs {
-    display: flex; gap: 0;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 36px;
+    display: flex;
+    gap: 4px;
+    box-shadow: inset 0 -1px 0 var(--border);
+    margin-bottom: 24px;
+    overflow-x: auto;
+    overflow-y: hidden;
   }
+
   .tab-btn {
-    background: none; border: none; outline: none;
-    font-family: var(--mono); font-size: 12px;
-    color: var(--muted);
-    padding: 12px 24px;
-    cursor: pointer;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    appearance: none;
+    background: transparent;
+    border: none;
     border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-    transition: all 0.2s;
+    padding: 10px 16px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.15s ease, border-color 0.15s ease;
   }
-  .tab-btn:hover { color: var(--text); }
+
+  .tab-btn:hover {
+    color: var(--text);
+  }
+
+  .tab-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    border-radius: 4px 4px 0 0;
+  }
+
   .tab-btn.active {
-    color: var(--accent);
+    color: var(--text);
     border-bottom-color: var(--accent);
   }
 
-  .tab-panel { display: none; }
-  .tab-panel.active { display: block; }
+  .tab-panel {
+    display: none;
+  }
 
-  /* ── PREDICT LAYOUT ── */
+  .tab-panel.active {
+    display: block;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .card-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  /* ── PREDICT GRID ── */
   .predict-grid {
     display: grid;
-    grid-template-columns: 1fr 380px;
-    gap: 28px;
+    grid-template-columns: minmax(0, 1fr) 390px;
+    gap: 24px;
     align-items: start;
   }
 
-  /* ── CARD ── */
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 28px 32px;
-    box-shadow: var(--card-glow);
+  /* ── FORM ── */
+  .form-group-block + .form-group-block {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
   }
-  .card-title {
+
+  .group-label {
     font-family: var(--mono);
     font-size: 11px;
-    color: var(--accent);
+    font-weight: 500;
+    color: var(--text-dim);
     text-transform: uppercase;
-    letter-spacing: 0.12em;
-    margin-bottom: 24px;
-    display: flex; align-items: center; gap: 8px;
-  }
-  .card-title::before {
-    content: '';
-    width: 6px; height: 6px;
-    background: var(--accent);
-    border-radius: 50%;
-    box-shadow: 0 0 8px var(--accent);
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
   }
 
-  /* ── FORM GROUPS ── */
-  .form-sections {
+  .fields-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px 28px;
-  }
-  .form-section-title {
-    grid-column: 1/-1;
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 8px;
-    margin-top: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
   }
 
-  .field { display: flex; flex-direction: column; gap: 6px; }
-  .field label {
-    font-size: 12px; color: var(--muted);
-    display: flex; justify-content: space-between; align-items: center;
-  }
-  .field label span { font-family: var(--mono); font-size: 11px; color: var(--accent); }
-
-  .field input, .field select {
-    background: var(--surface2);
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background-color: var(--surface-subtle);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
+    padding: 14px 14px 12px;
+    transition: border-color 0.15s ease;
+  }
+
+  .field:focus-within {
+    border-color: var(--accent-border);
+  }
+
+  .field.invalid {
+    border-color: var(--risk-high-bd);
+  }
+
+  .field-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .field-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .num-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
+    transition: border-color 0.15s ease;
+  }
+
+  .num-input-wrap:focus-within {
+    border-color: var(--accent);
+  }
+
+  .field.invalid .num-input-wrap {
+    border-color: var(--risk-high);
+  }
+
+  .num-input {
+    width: 64px;
+    background: transparent;
+    border: none;
+    outline: none;
     color: var(--text);
     font-family: var(--mono);
-    font-size: 14px;
-    padding: 10px 14px;
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-    width: 100%;
-  }
-  .field input:focus, .field select:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
-  }
-  .field select option { background: var(--surface2); }
-
-  .hint { font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
-
-  /* ── SUBMIT ── */
-  .btn-predict {
-    width: 100%;
-    margin-top: 28px;
-    padding: 16px;
-    background: linear-gradient(135deg, #0057ff, var(--accent));
-    border: none; border-radius: 10px;
-    color: #fff;
-    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
     font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .num-input::-webkit-inner-spin-button,
+  .num-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .num-input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  .unit {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    user-select: none;
+  }
+
+  /* Range slider */
+  .range-input {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border-strong);
+    outline: none;
     cursor: pointer;
-    transition: all 0.2s;
-    position: relative; overflow: hidden;
+    margin: 2px 0;
   }
-  .btn-predict::after {
-    content: '';
-    position: absolute; inset: 0;
-    background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
-    opacity: 0; transition: opacity 0.2s;
+
+  .range-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.12s ease;
   }
-  .btn-predict:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,212,255,0.3); }
-  .btn-predict:hover::after { opacity: 1; }
-  .btn-predict:active { transform: none; }
+
+  .range-input::-webkit-slider-thumb:hover {
+    transform: scale(1.12);
+    background: var(--accent-hover);
+  }
+
+  .range-input::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    cursor: pointer;
+  }
+
+  .range-input:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .field-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .field-range-bounds {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+
+  .field-error {
+    display: none;
+    font-size: 11px;
+    color: var(--risk-high);
+  }
+
+  .field.invalid .field-error {
+    display: block;
+  }
+
+  /* Form actions */
+  .form-actions {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn-primary {
+    flex: 1;
+    appearance: none;
+    border: none;
+    border-radius: var(--radius-md);
+    background-color: var(--accent);
+    color: #050505;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 12px 20px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--accent-hover);
+  }
+
+  .btn-primary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    color: var(--text-muted);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 12px 16px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .btn-secondary:hover {
+    color: var(--text);
+    border-color: var(--text-dim);
+    background-color: var(--surface-subtle);
+  }
+
+  .btn-secondary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .form-alert {
+    display: none;
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--risk-high-bd);
+    background-color: var(--risk-high-bg);
+    color: var(--risk-high);
+    font-size: 13px;
+  }
+
+  .form-alert.visible {
+    display: block;
+  }
 
   /* ── RESULT PANEL ── */
   .result-panel {
-    background: var(--surface);
+    position: sticky;
+    top: 24px;
+    background-color: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     overflow: hidden;
-    min-height: 400px;
-    display: flex; flex-direction: column;
+    display: flex;
+    flex-direction: column;
   }
-  .result-header {
-    padding: 20px 24px;
+
+  .result-panel-header {
+    padding: 18px 24px;
     border-bottom: 1px solid var(--border);
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-  }
-  .result-body {
-    flex: 1;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    padding: 32px 24px;
-    gap: 24px;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
 
-  .result-idle {
-    display: flex; flex-direction: column;
-    align-items: center; gap: 16px;
-    color: var(--muted);
+  .result-panel-body {
+    padding: 24px;
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
-  .idle-icon {
-    width: 72px; height: 72px;
-    border: 2px solid var(--border);
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 28px;
-    animation: spin-slow 20s linear infinite;
+
+  .state-idle {
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 0;
   }
-  @keyframes spin-slow { to { transform: rotate(360deg); } }
 
-  .result-output { display: none; width: 100%; }
-  .result-output.visible { display: flex; flex-direction: column; gap: 20px; align-items: center; }
-
-  /* Gauge */
-  .gauge-wrap { position: relative; width: 180px; height: 100px; }
-  .gauge-svg { width: 100%; }
-  .gauge-track { fill: none; stroke: var(--border); stroke-width: 12; }
-  .gauge-fill  { fill: none; stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(0.34,1.56,0.64,1); }
-  .gauge-label {
-    position: absolute;
-    bottom: 0; left: 50%;
-    transform: translateX(-50%);
-    font-family: var(--mono); font-size: 28px; font-weight: 700;
+  .state-idle-title {
+    font-size: 14px;
+    font-weight: 500;
     color: var(--text);
   }
-  .gauge-sub { font-size: 10px; color: var(--muted); font-weight: 400; }
 
-  .verdict {
-    font-family: var(--serif);
-    font-size: 22px;
-    line-height: 1.2;
-    padding: 12px 20px;
-    border-radius: 8px;
-    width: 100%;
+  .state-idle-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.55;
   }
-  .verdict.positive { background: rgba(255,76,106,0.12); border: 1px solid rgba(255,76,106,0.4); color: #ff6b85; }
-  .verdict.negative { background: rgba(0,255,157,0.08); border: 1px solid rgba(0,255,157,0.3); color: var(--accent3); }
 
-  .result-detail {
-    width: 100%;
-    display: grid; grid-template-columns: 1fr 1fr;
+  .state-loading {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 40px 0;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  .state-loading.visible {
+    display: flex;
+  }
+
+  .spinner {
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--border-strong);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .state-error {
+    display: none;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--risk-high-bd);
+    background-color: var(--risk-high-bg);
+    color: var(--risk-high);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .state-error.visible {
+    display: block;
+  }
+
+  .state-result {
+    display: none;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .state-result.visible {
+    display: flex;
+  }
+
+  .score-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .score-caption {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+
+  .score-value {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+
+  .risk-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 1px solid var(--border);
+  }
+
+  .risk-badge.low {
+    color: var(--risk-low);
+    background-color: var(--risk-low-bg);
+    border-color: var(--risk-low-bd);
+  }
+
+  .risk-badge.medium {
+    color: var(--risk-med);
+    background-color: var(--risk-med-bg);
+    border-color: var(--risk-med-bd);
+  }
+
+  .risk-badge.high {
+    color: var(--risk-high);
+    background-color: var(--risk-high-bg);
+    border-color: var(--risk-high-bd);
+  }
+
+  /* Linear Risk Bar */
+  .risk-meter {
+    display: flex;
+    flex-direction: column;
     gap: 8px;
   }
-  .detail-item {
-    background: var(--surface2);
+
+  .risk-bar-track {
+    position: relative;
+    height: 8px;
+    border-radius: 4px;
+    background-color: var(--surface-subtle);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    overflow: visible;
+  }
+
+  .risk-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    width: 0%;
+    transition: width 0.45s ease, background-color 0.2s ease;
+  }
+
+  .threshold-marker {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    width: 2px;
+    background-color: var(--text);
+    left: 52.66%;
+    pointer-events: none;
+  }
+
+  .risk-scale {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+
+  .verdict-box {
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background-color: var(--surface-subtle);
+  }
+
+  .verdict-box.low {
+    border-color: var(--risk-low-bd);
+    background-color: var(--risk-low-bg);
+  }
+
+  .verdict-box.medium {
+    border-color: var(--risk-med-bd);
+    background-color: var(--risk-med-bg);
+  }
+
+  .verdict-box.high {
+    border-color: var(--risk-high-bd);
+    background-color: var(--risk-high-bg);
+  }
+
+  .verdict-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .verdict-box.low .verdict-title { color: var(--risk-low); }
+  .verdict-box.medium .verdict-title { color: var(--risk-med); }
+  .verdict-box.high .verdict-title { color: var(--risk-high); }
+
+  .verdict-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .detail-cell {
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
     padding: 10px 12px;
   }
-  .detail-item .dk { font-size: 10px; color: var(--muted); margin-bottom: 3px; }
-  .detail-item .dv { font-family: var(--mono); font-size: 13px; color: var(--text); }
 
-  .risk-bar-wrap { width: 100%; }
-  .risk-bar-label {
-    display: flex; justify-content: space-between;
-    font-size: 11px; color: var(--muted); margin-bottom: 6px;
+  .detail-key {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 3px;
+  }
+
+  .detail-val {
     font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
   }
-  .risk-bar-track {
-    height: 8px; background: var(--surface2);
-    border-radius: 4px; overflow: hidden;
-    border: 1px solid var(--border);
+
+  .disclaimer-box {
+    padding: 14px 24px;
+    border-top: 1px solid var(--border);
+    background-color: var(--surface-subtle);
+    font-size: 11px;
+    color: var(--text-dim);
+    line-height: 1.5;
   }
-  .risk-bar-fill {
-    height: 100%; border-radius: 4px;
-    transition: width 1s cubic-bezier(0.34,1.56,0.64,1);
-    width: 0%;
+
+  .disclaimer-box strong {
+    color: var(--text-muted);
+    font-weight: 600;
   }
 
   /* ── MODELS TABLE ── */
-  .models-grid { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; }
-  th {
-    font-family: var(--mono); font-size: 10px;
-    color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em;
-    text-align: left; padding: 10px 14px;
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 760px;
+  }
+
+  .data-table th {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    text-align: left;
+    padding: 10px 12px;
     border-bottom: 1px solid var(--border);
   }
-  td {
-    padding: 11px 14px;
-    font-size: 13px; color: var(--text);
-    border-bottom: 1px solid rgba(30,46,66,0.5);
-    transition: background 0.15s;
+
+  .data-table td {
+    padding: 12px;
+    font-size: 13px;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
   }
-  tr:hover td { background: rgba(0,212,255,0.03); }
-  tr.best-row td { background: rgba(0,212,255,0.04); }
-  tr.best-row td:first-child { border-left: 2px solid var(--accent); }
-  .best-badge {
+
+  .data-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .data-table tbody tr:hover td {
+    background-color: var(--surface-subtle);
+  }
+
+  .data-table tr.best-row td:first-child {
+    border-left: 2px solid var(--accent);
+  }
+
+  .best-tag {
     display: inline-block;
-    background: rgba(0,212,255,0.15);
+    margin-left: 8px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
     color: var(--accent);
-    font-family: var(--mono); font-size: 9px;
-    padding: 2px 7px; border-radius: 3px;
-    text-transform: uppercase; letter-spacing: 0.08em;
-    margin-left: 6px;
+    background-color: var(--accent-tint);
+    border: 1px solid var(--accent-border);
+    vertical-align: middle;
   }
-  .bar-cell { display: flex; align-items: center; gap: 8px; }
-  .mini-bar {
-    height: 4px; border-radius: 2px;
-    background: linear-gradient(90deg, var(--accent), var(--accent3));
-    min-width: 4px;
-  }
-  .num-val { font-family: var(--mono); font-size: 12px; }
 
-  /* ── ABOUT / ARCHITECTURE ── */
-  .arch-flow {
-    display: flex; flex-direction: column; gap: 0;
-    margin: 24px 0;
+  .bar-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
-  .arch-node {
-    display: flex; align-items: center; gap: 16px;
-    padding: 14px 20px;
-    background: var(--surface2);
+
+  .mini-track {
+    width: 56px;
+    height: 4px;
+    border-radius: 2px;
+    background-color: var(--border);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .mini-fill {
+    height: 100%;
+    background-color: var(--text-muted);
+  }
+
+  tr.best-row .mini-fill {
+    background-color: var(--accent);
+  }
+
+  /* ── ARCHITECTURE TAB ── */
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+
+  .stack-col {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .arch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .arch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 14px;
+    background-color: var(--surface-subtle);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    font-family: var(--mono); font-size: 12px;
-    position: relative;
-  }
-  .arch-node + .arch-node { margin-top: 6px; }
-  .arch-node + .arch-node::before {
-    content: '↓';
-    position: absolute; top: -18px; left: 28px;
-    color: var(--muted); font-size: 12px;
-  }
-  .arch-node .node-icon { font-size: 18px; }
-  .arch-node .node-info { flex: 1; }
-  .arch-node .node-name { color: var(--accent); }
-  .arch-node .node-desc { color: var(--muted); font-size: 10px; margin-top: 2px; }
-  .arch-node .node-size {
-    font-size: 11px; color: var(--text);
-    background: var(--border); padding: 3px 8px; border-radius: 4px;
+    border-radius: var(--radius-sm);
   }
 
-  .info-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 16px; margin-top: 24px;
+  .arch-row.io-layer {
+    border-color: var(--accent-border);
+    background-color: var(--accent-tint);
   }
-  .info-item {
-    background: var(--surface2);
+
+  .arch-name {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .arch-row.io-layer .arch-name {
+    color: var(--accent);
+  }
+
+  .arch-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .arch-dim {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+    background-color: var(--bg);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px;
+    border-radius: 4px;
+    padding: 3px 8px;
+    white-space: nowrap;
   }
-  .info-item .ik { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
-  .info-item .iv { font-family: var(--mono); font-size: 15px; color: var(--accent3); }
 
-  /* ── LOADING SPINNER ── */
-  .spinner {
-    display: none;
-    width: 24px; height: 24px;
-    border: 3px solid var(--border);
-    border-top-color: var(--accent);
-    border-radius: 50%;
-    animation: spin 0.6s linear infinite;
+  .hp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
   }
-  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hp-item {
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+  }
+
+  .hp-key {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+
+  .hp-val {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .feature-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .feature-row {
+    display: grid;
+    grid-template-columns: 145px 1fr auto;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    align-items: center;
+  }
+
+  .feature-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .feature-code {
+    font-family: var(--mono);
+    color: var(--accent);
+  }
+
+  .feature-desc {
+    color: var(--text-muted);
+  }
+
+  .feature-ref {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  /* ── FOOTER ── */
+  .site-footer {
+    border-top: 1px solid var(--border);
+    padding: 18px 24px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
 
   /* ── RESPONSIVE ── */
-  @media (max-width: 900px) {
-    main { padding: 24px 20px 60px; }
-    header { padding: 16px 20px; }
-    .predict-grid { grid-template-columns: 1fr; }
-    .form-sections { grid-template-columns: 1fr; }
-    .hero { grid-template-columns: 1fr; }
-    .metrics-strip { flex-wrap: wrap; }
+  @media (max-width: 980px) {
+    .intro-bar {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+
+    .predict-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .result-panel {
+      position: static;
+    }
+
+    .about-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .header-inner {
+      padding: 14px 16px;
+    }
+
+    .container {
+      padding: 20px 16px 40px;
+    }
+
+    .card {
+      padding: 18px;
+    }
+
+    .fields-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .metrics-strip {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .metric-cell:nth-child(2) {
+      border-right: none;
+    }
+
+    .metric-cell:nth-child(1),
+    .metric-cell:nth-child(2) {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .hp-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .feature-row {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
   }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">
-    <div class="logo-icon">🤰</div>
-    <div class="logo-text">
-      <strong>MATERNAL AI</strong>
-      Doğum Riski Analiz Sistemi
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <polyline points="2 12 6 12 9 4 15 20 18 12 22 12"></polyline>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">Maternal AI</span>
+        <span class="brand-sub">Doğum Riski Analiz Sistemi</span>
+      </div>
+    </div>
+    <div class="status-pill" id="model-status">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span>Model Aktif · M10</span>
     </div>
   </div>
-  <div class="badge">● Canlı Model</div>
 </header>
 
-<main>
-  <div class="hero">
+<main class="container">
+  <section class="intro-bar" aria-label="Model Özeti">
     <div>
-      <h1>Yapay Sinir Ağı ile<br><em>Doğum Riski</em> Analizi</h1>
-      <p>PyTorch tabanlı 6 katmanlı derin öğrenme modeli. Maternal sağlık veri seti üzerinde eğitilmiş, risk faktörlerini erken tespit etmek için geliştirilmiştir.</p>
+      <h1 class="intro-title">Doğum Riski Değerlendirmesi</h1>
+      <p class="intro-desc">
+        8 klinik maternal parametre üzerinden ikili risk sınıflandırması yapan 6 katmanlı derin sinir ağı modeli.
+      </p>
     </div>
     <div class="metrics-strip">
-      <div class="metric-pill">
-        <span class="val">96.97%</span>
-        <span class="lbl">Accuracy</span>
+      <div class="metric-cell">
+        <div class="metric-label">Doğruluk</div>
+        <div class="metric-value accent" id="m-accuracy">%96.97</div>
       </div>
-      <div class="metric-pill">
-        <span class="val">0.9964</span>
-        <span class="lbl">ROC-AUC</span>
+      <div class="metric-cell">
+        <div class="metric-label">ROC-AUC</div>
+        <div class="metric-value" id="m-auc">0.9964</div>
       </div>
-      <div class="metric-pill">
-        <span class="val">0.9552</span>
-        <span class="lbl">F1 Score</span>
+      <div class="metric-cell">
+        <div class="metric-label">F1 Skoru</div>
+        <div class="metric-value" id="m-f1">0.9552</div>
       </div>
-      <div class="metric-pill">
-        <span class="val">800</span>
-        <span class="lbl">Epoch</span>
+      <div class="metric-cell">
+        <div class="metric-label">Karar Eşiği</div>
+        <div class="metric-value" id="m-threshold">%52.66</div>
       </div>
     </div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Görünümler">
+    <button type="button" class="tab-btn active" role="tab" id="tab-btn-predict" aria-selected="true" aria-controls="tab-predict" data-tab="predict">
+      Risk Analizi
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tab-btn-models" aria-selected="false" aria-controls="tab-models" data-tab="models">
+      Model Karşılaştırma
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tab-btn-about" aria-selected="false" aria-controls="tab-about" data-tab="about">
+      Model Mimarisi
+    </button>
   </div>
 
-  <div class="tabs">
-    <button class="tab-btn active" onclick="showTab('predict')">🔬 Tahmin</button>
-    <button class="tab-btn" onclick="showTab('models')">📊 Model Karşılaştırma</button>
-    <button class="tab-btn" onclick="showTab('about')">🧠 Mimari & Bilgi</button>
-  </div>
-
-  <div class="tab-panel active" id="tab-predict">
+  <!-- TAB 1: PREDICT -->
+  <section class="tab-panel active" id="tab-predict" role="tabpanel" aria-labelledby="tab-btn-predict">
     <div class="predict-grid">
-      <div class="card">
-        <div class="card-title">Hasta Parametreleri</div>
-        <div class="form-sections">
-
-          <div class="form-section-title">Kimlik & Fiziksel Bilgiler</div>
-          <div class="field">
-            <label>Hasta ID <span id="lbl-pid">—</span></label>
-            <input type="text" id="patient_id" placeholder="örn: PT-1002" oninput="lbl('patient_id','lbl-pid','')">
-            <div class="hint">Sistem kayıt numarası</div>
-          </div>
-          <div class="field">
-            <label>Yaş <span id="lbl-age">—</span></label>
-            <input type="number" id="age" min="15" max="60" placeholder="örn: 28" oninput="lbl('age','lbl-age','')">
-            <div class="hint">Anne adayı yaşı (yıl)</div>
-          </div>
-          <div class="field">
-            <label>Cinsiyet</label>
-            <select id="sex">
-              <option value="0" selected>Kadın (0)</option>
-            </select>
-            <div class="hint">Maternal analiz (Varsayılan)</div>
-          </div>
-          <div class="field">
-            <label>BMI (kg/m²) <span id="lbl-bmi">—</span></label>
-            <input type="number" step="0.1" id="bmi" min="15" max="50" placeholder="örn: 24.5" oninput="lbl('bmi','lbl-bmi','')">
-            <div class="hint">Vücut Kitle İndeksi</div>
-          </div>
-
-          <div class="form-section-title">Hayati Bulgular (Vitals)</div>
-          <div class="field">
-            <label>Vücut Sıcaklığı (F) <span id="lbl-temp">—</span></label>
-            <input type="number" step="0.1" id="body_temp" min="95" max="105" placeholder="örn: 98.6" oninput="lbl('body_temp','lbl-temp',' °F')">
-            <div class="hint">Vücut sıcaklığı (Fahrenheit)</div>
-          </div>
-          <div class="field">
-            <label>Kalp Hızı <span id="lbl-hr">—</span></label>
-            <input type="number" id="heart_rate" min="50" max="150" placeholder="örn: 85" oninput="lbl('heart_rate','lbl-hr',' bpm')">
-            <div class="hint">Dakikadaki atım sayısı (bpm)</div>
-          </div>
-          <div class="field">
-            <label>Sistolik KB <span id="lbl-sbp">—</span></label>
-            <input type="number" id="systolic_bp" min="80" max="200" placeholder="örn: 120" oninput="lbl('systolic_bp','lbl-sbp',' mmHg')">
-            <div class="hint">Büyük tansiyon (mmHg)</div>
-          </div>
-          <div class="field">
-            <label>Diyastolik KB <span id="lbl-dbp">—</span></label>
-            <input type="number" id="diastolic_bp" min="40" max="130" placeholder="örn: 80" oninput="lbl('diastolic_bp','lbl-dbp',' mmHg')">
-            <div class="hint">Küçük tansiyon (mmHg)</div>
-          </div>
-
-          <div class="form-section-title">Kan Şekeri Değerleri</div>
-          <div class="field">
-            <label>Kan Şekeri (HbA1c) <span id="lbl-hba1c">—</span></label>
-            <input type="number" step="0.1" id="hba1c" min="3" max="15" placeholder="örn: 5.5" oninput="lbl('hba1c','lbl-hba1c',' %')">
-            <div class="hint">Glikozillenmiş hemoglobin oranı</div>
-          </div>
-          <div class="field">
-            <label>Açlık Kan Şekeri <span id="lbl-fbg">—</span></label>
-            <input type="number" id="fasting_glucose" min="50" max="300" placeholder="örn: 95" oninput="lbl('fasting_glucose','lbl-fbg',' mg/dl')">
-            <div class="hint">Açlık durumundaki glikoz (mg/dl)</div>
-          </div>
-
+      <form class="card" id="predict-form" novalidate>
+        <div class="card-header">
+          <h2 class="card-title">Hasta Klinik Parametreleri</h2>
+          <span class="card-meta">8 GİRDİ · STANDARD SCALER</span>
         </div>
-        <button class="btn-predict" onclick="runPrediction()">
-          ⚡ TAHMİN ÇALIŞTIR
-        </button>
-      </div>
 
-      <div class="result-panel">
-        <div class="result-header">/ analiz sonucu</div>
-        <div class="result-body">
-          <div class="result-idle" id="result-idle">
-            <div class="idle-icon">⚕</div>
-            <div style="font-size:13px;">Parametreleri doldurun<br>ve tahmin çalıştırın</div>
-          </div>
-
-          <div class="spinner" id="spinner"></div>
-
-          <div class="result-output" id="result-output">
-            <div class="gauge-wrap">
-              <svg class="gauge-svg" viewBox="0 0 180 100">
-                <path class="gauge-track" d="M 15 90 A 75 75 0 0 1 165 90"/>
-                <path class="gauge-fill" id="gauge-fill" d="M 15 90 A 75 75 0 0 1 165 90"
-                  stroke-dasharray="235" stroke-dashoffset="235" stroke="#00d4ff"/>
-              </svg>
-              <div class="gauge-label">
-                <span id="gauge-pct">0%</span>
-                <div class="gauge-sub">Risk Skoru</div>
+        <div class="form-group-block">
+          <div class="group-label">Demografik &amp; Antropometrik</div>
+          <div class="fields-grid">
+            <div class="field" data-field="age">
+              <div class="field-top">
+                <label class="field-label" for="age">Yaş</label>
+                <div class="num-input-wrap">
+                  <input class="num-input" type="number" id="age" name="age" min="15" max="65" step="1" value="28" required>
+                  <span class="unit">yıl</span>
+                </div>
               </div>
+              <input class="range-input" type="range" id="age-range" min="15" max="65" step="1" value="28" aria-label="Yaş kaydırıcı">
+              <div class="field-foot">
+                <span>Referans: 18 – 35 yıl</span>
+                <span class="field-range-bounds">15 – 65</span>
+              </div>
+              <div class="field-error" id="err-age">15 ile 65 arasında geçerli bir değer girin.</div>
             </div>
 
-            <div class="verdict" id="verdict-box">—</div>
-
-            <div class="risk-bar-wrap">
-              <div class="risk-bar-label">
-                <span>DÜŞÜK</span><span>ORTA</span><span>YÜKSEK</span>
+            <div class="field" data-field="bmi">
+              <div class="field-top">
+                <label class="field-label" for="bmi">Vücut Kitle İndeksi (BMI)</label>
+                <div class="num-input-wrap">
+                  <input class="num-input" type="number" id="bmi" name="bmi" min="15" max="50" step="0.1" value="24.5" required>
+                  <span class="unit">kg/m²</span>
+                </div>
               </div>
+              <input class="range-input" type="range" id="bmi-range" min="15" max="50" step="0.1" value="24.5" aria-label="BMI kaydırıcı">
+              <div class="field-foot">
+                <span>Referans: 18.5 – 24.9 kg/m²</span>
+                <span class="field-range-bounds">15 – 50</span>
+              </div>
+              <div class="field-error" id="err-bmi">15.0 ile 50.0 arasında geçerli bir değer girin.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group-block">
+          <div class="group-label">Vital Bulgular</div>
+          <div class="fields-grid">
+            <div class="field" data-field="body_temp">
+              <div class="field-top">
+                <label class="field-label" for="body_temp">Vücut Sıcaklığı</label>
+                <div class="num-input-wrap">
+                  <input class="num-input" type="number" id="body_temp" name="body_temp" min="95" max="105" step="0.1" value="98.6" required>
+                  <span class="unit">°F</span>
+                </div>
+              </div>
+              <input class="range-input" type="range" id="body_temp-range" min="95" max="105" step="0.1" value="98.6" aria-label="Vücut Sıcaklığı kaydırıcı">
+              <div class="field-foot">
+                <span>Referans: 97.7 – 99.5 °F</span>
+                <span class="field-range-bounds">95 – 105</span>
+              </div>
+              <div class="field-error" id="err-body_temp">95.0 ile 105.0 °F arasında değer girin.</div>
+            </div>
+
+            <div class="field" data-field="heart_rate">
+              <div class="field-top">
+                <label class="field-label" for="heart_rate">Kalp Atış Hızı</label>
+                <div class="num-input-wrap">
+                  <input class="num-input" type="number" id="heart_rate" name="heart_rate" min="50" max="150" step="1" value="75" required>
+                  <span class="unit">bpm</span>
+                </div>
+              </div>
+              <input class="range-input" type="range" id="heart_rate-range" min="50" max="150" step="1" value="75" aria-label="Kalp Atış Hızı kaydırıcı">
+              <div class="field-foot">
+                <span>Referans: 60 – 100 bpm</span>
+                <span class="field-range-bounds">50 – 150</span>
+              </div>
+              <div class="field-error" id="err-heart_rate">50 ile 150 bpm arasında değer girin.</div>
+            </div>
+
+            <div class="field" data-field="systolic_bp">
+              <div class="field-top">
+                <label class="field-label" for="systolic_bp">Sistolik Kan Basıncı</label>
+                <div class="num-input-wrap">
+                  <input class="num-input" type="number" id="systolic_bp" name="systolic_bp" min="80" max="200" step="1" value="120" required>
+                  <span class="unit">mmHg</span>
+                </div>
+              </div>
+              <input class="range-input" type="range" id="systolic_bp-range" min="80" max="200" step="1" value="120" aria-label="Sistolik Kan Basıncı kaydırıcı">
+              <div class="field-foot">
+                <span>Referans: 90 – 120 mmHg</span>
+                <span class="field-range-bounds">80 – 200</span>
+              </div>
+              <div class="field-error" id="err-systolic_bp">80 ile 200 mmHg arasında değer girin.</div>
+            </div>
+
+            <div class="field" data-field="diastolic_bp">
+              <div class="field-top">
+                <label class="field-label" for="diastolic_bp">Diyastolik Kan Basıncı</label>
+                <div class="num-input-wrap">
+                  <input class="num-input" type="number" id="diastolic_bp" name="diastolic_bp" min="40" max="130" step="1" value="80" required>
+                  <span class="unit">mmHg</span>
+                </div>
+              </div>
+              <input class="range-input" type="range" id="diastolic_bp-range" min="40" max="130" step="1" value="80" aria-label="Diyastolik Kan Basıncı kaydırıcı">
+              <div class="field-foot">
+                <span>Referans: 60 – 80 mmHg</span>
+                <span class="field-range-bounds">40 – 130</span>
+              </div>
+              <div class="field-error" id="err-diastolic_bp">40 ile 130 mmHg arasında değer girin.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group-block">
+          <div class="group-label">Glisemik Parametreler</div>
+          <div class="fields-grid">
+            <div class="field" data-field="hba1c">
+              <div class="field-top">
+                <label class="field-label" for="hba1c">HbA1c</label>
+                <div class="num-input-wrap">
+                  <input class="num-input" type="number" id="hba1c" name="hba1c" min="3.5" max="15" step="0.1" value="5.5" required>
+                  <span class="unit">%</span>
+                </div>
+              </div>
+              <input class="range-input" type="range" id="hba1c-range" min="3.5" max="15" step="0.1" value="5.5" aria-label="HbA1c kaydırıcı">
+              <div class="field-foot">
+                <span>Referans: &lt; 5.7 %</span>
+                <span class="field-range-bounds">3.5 – 15.0</span>
+              </div>
+              <div class="field-error" id="err-hba1c">3.5 ile 15.0 % arasında değer girin.</div>
+            </div>
+
+            <div class="field" data-field="fasting_glucose">
+              <div class="field-top">
+                <label class="field-label" for="fasting_glucose">Açlık Kan Şekeri</label>
+                <div class="num-input-wrap">
+                  <input class="num-input" type="number" id="fasting_glucose" name="fasting_glucose" min="50" max="300" step="1" value="90" required>
+                  <span class="unit">mg/dL</span>
+                </div>
+              </div>
+              <input class="range-input" type="range" id="fasting_glucose-range" min="50" max="300" step="1" value="90" aria-label="Açlık Kan Şekeri kaydırıcı">
+              <div class="field-foot">
+                <span>Referans: 70 – 99 mg/dL</span>
+                <span class="field-range-bounds">50 – 300</span>
+              </div>
+              <div class="field-error" id="err-fasting_glucose">50 ile 300 mg/dL arasında değer girin.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-alert" id="form-alert" role="alert"></div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" id="submit-btn">
+            Risk Analizini Çalıştır
+          </button>
+          <button type="button" class="btn-secondary" id="reset-btn">
+            Varsayılanlara Sıfırla
+          </button>
+        </div>
+      </form>
+
+      <!-- RESULT PANEL -->
+      <aside class="result-panel" aria-live="polite" aria-label="Analiz Sonucu">
+        <div class="result-panel-header">
+          <h2 class="card-title">Analiz Sonucu</h2>
+          <span class="card-meta" id="result-meta">BEKLİYOR</span>
+        </div>
+
+        <div class="result-panel-body">
+          <div class="state-idle" id="state-idle">
+            <div class="state-idle-title">Değerlendirme hazır</div>
+            <p class="state-idle-text">
+              Sol paneldeki 8 klinik parametreyi kaydırıcılar veya sayısal alanlarla ayarlayıp <strong>Risk Analizini Çalıştır</strong> butonuna tıklayın.
+            </p>
+          </div>
+
+          <div class="state-loading" id="state-loading">
+            <div class="spinner" aria-hidden="true"></div>
+            <span>Model çıkarımı yapılıyor...</span>
+          </div>
+
+          <div class="state-error" id="state-error" role="alert"></div>
+
+          <div class="state-result" id="state-result">
+            <div class="score-row">
+              <div>
+                <div class="score-caption">Risk Olasılığı</div>
+                <div class="score-value" id="res-pct">%0.00</div>
+              </div>
+              <span class="risk-badge low" id="res-badge">DÜŞÜK RİSK</span>
+            </div>
+
+            <div class="risk-meter">
               <div class="risk-bar-track">
-                <div class="risk-bar-fill" id="risk-bar"></div>
+                <div class="risk-bar-fill" id="res-bar"></div>
+                <div class="threshold-marker" id="res-threshold-marker" title="Karar Eşiği"></div>
+              </div>
+              <div class="risk-scale">
+                <span>%0</span>
+                <span id="res-threshold-label">Eşik: %52.66</span>
+                <span>%100</span>
               </div>
             </div>
 
-            <div class="result-detail">
-              <div class="detail-item">
-                <div class="dk">Olasılık</div>
-                <div class="dv" id="d-prob">—</div>
-              </div>
-              <div class="detail-item">
-                <div class="dk">Karar</div>
-                <div class="dv" id="d-pred">—</div>
-              </div>
-              <div class="detail-item">
-                <div class="dk">Eşik Değeri</div>
-                <div class="dv" id="d-thr">0.5266</div>
-              </div>
-              <div class="detail-item">
-                <div class="dk">Risk Seviyesi</div>
-                <div class="dv" id="d-risk">—</div>
-              </div>
+            <div class="verdict-box low" id="res-verdict-box">
+              <div class="verdict-title" id="res-label">—</div>
+              <div class="verdict-note" id="res-guidance">—</div>
             </div>
 
-            <div style="font-size:10px;color:var(--muted);text-align:center;line-height:1.5;padding:0 8px;">
-              ⚠ Bu sistem yalnızca araştırma ve eğitim amaçlıdır. Klinik karar desteği için kullanılamaz.
+            <div class="detail-grid">
+              <div class="detail-cell">
+                <div class="detail-key">Sınıf Kararı</div>
+                <div class="detail-val" id="res-pred">—</div>
+              </div>
+              <div class="detail-cell">
+                <div class="detail-key">Karar Eşiği</div>
+                <div class="detail-val" id="res-thr">—</div>
+              </div>
+              <div class="detail-cell">
+                <div class="detail-key">Ham Olasılık</div>
+                <div class="detail-val" id="res-raw">—</div>
+              </div>
+              <div class="detail-cell">
+                <div class="detail-key">Risk Kategorisi</div>
+                <div class="detail-val" id="res-level">—</div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
 
-  <div class="tab-panel" id="tab-models">
+        <div class="disclaimer-box">
+          <strong>Araştırma Amaçlıdır:</strong> Bu uygulama yalnızca akademik araştırma ve eğitim amaçlıdır. Klinik tanı, tedavi veya tıbbi karar desteği yerine kullanılamaz.
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TAB 2: MODELS COMPARISON -->
+  <section class="tab-panel" id="tab-models" role="tabpanel" aria-labelledby="tab-btn-models">
     <div class="card">
-      <div class="card-title">Eğitilen Model Karşılaştırması — 10 Model</div>
-      <div class="models-grid">
-        <table id="models-table">
+      <div class="card-header">
+        <h2 class="card-title">Eğitilen Model Karşılaştırması</h2>
+        <span class="card-meta" id="models-count">10 MODEL</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
           <thead>
             <tr>
               <th>Model</th>
@@ -666,242 +1455,497 @@
               <th>Recall</th>
             </tr>
           </thead>
-          <tbody id="models-tbody"></tbody>
+          <tbody id="models-tbody">
+            <tr>
+              <td colspan="9" style="color: var(--text-muted); text-align: center; padding: 24px;">
+                Model verileri yükleniyor...
+              </td>
+            </tr>
+          </tbody>
         </table>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div class="tab-panel" id="tab-about">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+  <!-- TAB 3: ARCHITECTURE & INFO -->
+  <section class="tab-panel" id="tab-about" role="tabpanel" aria-labelledby="tab-btn-about">
+    <div class="about-grid">
       <div class="card">
-        <div class="card-title">Model Mimarisi (En İyi Model)</div>
-        <div class="arch-flow">
-          <div class="arch-node">
-            <span class="node-icon">📥</span>
-            <div class="node-info">
-              <div class="node-name">Giriş Katmanı</div>
-              <div class="node-desc">9 maternal özellik → StandardScaler normalizasyonu</div>
+        <div class="card-header">
+          <h2 class="card-title">Sinir Ağı Mimarisi</h2>
+          <span class="card-meta" id="arch-model-name">M10_relu_rmsprop_6layer_800ep</span>
+        </div>
+        <div class="arch-list">
+          <div class="arch-row io-layer">
+            <div>
+              <div class="arch-name">Giriş Katmanı</div>
+              <div class="arch-desc">8 klinik maternal özellik · StandardScaler normalizasyonu</div>
             </div>
-            <div class="node-size">9</div>
+            <div class="arch-dim">8</div>
           </div>
-          <div class="arch-node">
-            <span class="node-icon">🔷</span>
-            <div class="node-info">
-              <div class="node-name">Dense + BatchNorm + ReLU</div>
-              <div class="node-desc">Dropout: 0.25 (sadece eğitimde)</div>
+          <div class="arch-row">
+            <div>
+              <div class="arch-name">Linear + BatchNorm1d + ReLU</div>
+              <div class="arch-desc">Eğitimde Dropout 0.25</div>
             </div>
-            <div class="node-size">256</div>
+            <div class="arch-dim">256</div>
           </div>
-          <div class="arch-node">
-            <span class="node-icon">🔷</span>
-            <div class="node-info">
-              <div class="node-name">Dense + BatchNorm + ReLU</div>
-              <div class="node-desc"></div>
+          <div class="arch-row">
+            <div>
+              <div class="arch-name">Linear + BatchNorm1d + ReLU</div>
+              <div class="arch-desc">Gizli katman 2</div>
             </div>
-            <div class="node-size">128</div>
+            <div class="arch-dim">128</div>
           </div>
-          <div class="arch-node">
-            <span class="node-icon">🔷</span>
-            <div class="node-info">
-              <div class="node-name">Dense + BatchNorm + ReLU</div>
-              <div class="node-desc"></div>
+          <div class="arch-row">
+            <div>
+              <div class="arch-name">Linear + BatchNorm1d + ReLU</div>
+              <div class="arch-desc">Gizli katman 3</div>
             </div>
-            <div class="node-size">96</div>
+            <div class="arch-dim">96</div>
           </div>
-          <div class="arch-node">
-            <span class="node-icon">🔷</span>
-            <div class="node-info">
-              <div class="node-name">Dense + BatchNorm + ReLU</div>
-              <div class="node-desc"></div>
+          <div class="arch-row">
+            <div>
+              <div class="arch-name">Linear + BatchNorm1d + ReLU</div>
+              <div class="arch-desc">Gizli katman 4</div>
             </div>
-            <div class="node-size">64</div>
+            <div class="arch-dim">64</div>
           </div>
-          <div class="arch-node">
-            <span class="node-icon">🔷</span>
-            <div class="node-info">
-              <div class="node-name">Dense + BatchNorm + ReLU</div>
-              <div class="node-desc"></div>
+          <div class="arch-row">
+            <div>
+              <div class="arch-name">Linear + BatchNorm1d + ReLU</div>
+              <div class="arch-desc">Gizli katman 5</div>
             </div>
-            <div class="node-size">32</div>
+            <div class="arch-dim">32</div>
           </div>
-          <div class="arch-node">
-            <span class="node-icon">🔶</span>
-            <div class="node-info">
-              <div class="node-name">Dense + ReLU</div>
-              <div class="node-desc">Son gizli katman</div>
+          <div class="arch-row">
+            <div>
+              <div class="arch-name">Linear + BatchNorm1d + ReLU</div>
+              <div class="arch-desc">Gizli katman 6</div>
             </div>
-            <div class="node-size">16</div>
+            <div class="arch-dim">16</div>
           </div>
-          <div class="arch-node">
-            <span class="node-icon">📤</span>
-            <div class="node-info">
-              <div class="node-name">Çıkış (Sigmoid)</div>
-              <div class="node-desc">Eşik: 0.5266 → Sınıf 0 / 1</div>
+          <div class="arch-row io-layer">
+            <div>
+              <div class="arch-name">Çıkış Katmanı (Sigmoid)</div>
+              <div class="arch-desc">İkili sınıflandırma · Karar eşiği: <span class="mono" id="arch-threshold">0.5266</span></div>
             </div>
-            <div class="node-size">1</div>
+            <div class="arch-dim">1</div>
           </div>
         </div>
       </div>
 
-      <div>
-        <div class="card" style="margin-bottom:24px;">
-          <div class="card-title">Eğitim Hiperparametreleri</div>
-          <div class="info-grid">
-            <div class="info-item"><div class="ik">Optimizer</div><div class="iv">RMSprop</div></div>
-            <div class="info-item"><div class="ik">Learning Rate</div><div class="iv">0.0003</div></div>
-            <div class="info-item"><div class="ik">Max Epoch</div><div class="iv">800</div></div>
-            <div class="info-item"><div class="ik">Dropout</div><div class="iv">0.25</div></div>
-            <div class="info-item"><div class="ik">Batch Norm</div><div class="iv">Evet</div></div>
-            <div class="info-item"><div class="ik">Aktivasyon</div><div class="iv">ReLU</div></div>
+      <div class="stack-col">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Eğitim Hiperparametreleri</h2>
+            <span class="card-meta">PYTORCH · INFERENCE</span>
+          </div>
+          <div class="hp-grid">
+            <div class="hp-item">
+              <div class="hp-key">Optimizer</div>
+              <div class="hp-val" id="hp-optimizer">RMSprop</div>
+            </div>
+            <div class="hp-item">
+              <div class="hp-key">Learning Rate</div>
+              <div class="hp-val" id="hp-lr">0.0003</div>
+            </div>
+            <div class="hp-item">
+              <div class="hp-key">Epoch</div>
+              <div class="hp-val" id="hp-epochs">800</div>
+            </div>
+            <div class="hp-item">
+              <div class="hp-key">Dropout</div>
+              <div class="hp-val" id="hp-dropout">0.25</div>
+            </div>
+            <div class="hp-item">
+              <div class="hp-key">Batch Norm</div>
+              <div class="hp-val" id="hp-bn">Aktif</div>
+            </div>
+            <div class="hp-item">
+              <div class="hp-key">Aktivasyon</div>
+              <div class="hp-val" id="hp-act">ReLU</div>
+            </div>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-title">Girdi Özellikleri (9 Parametre)</div>
-          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
-            <div style="display:grid;grid-template-columns:140px 1fr;gap:8px;font-size:12px;">
-              <span style="font-family:var(--mono);color:var(--accent)">patient_id</span><span style="color:var(--muted)">Sistem Hasta Kayıt Numarası</span>
-              <span style="font-family:var(--mono);color:var(--accent)">age</span><span style="color:var(--muted)">Anne adayının yaşı (yıl)</span>
-              <span style="font-family:var(--mono);color:var(--accent)">bmi</span><span style="color:var(--muted)">Vücut Kitle İndeksi (kg/m²)</span>
-              <span style="font-family:var(--mono);color:var(--accent)">body_temp</span><span style="color:var(--muted)">Vücut Sıcaklığı (°F)</span>
-              <span style="font-family:var(--mono);color:var(--accent)">heart_rate</span><span style="color:var(--muted)">Kalp Hızı (bpm)</span>
-              <span style="font-family:var(--mono);color:var(--accent)">systolic_bp</span><span style="color:var(--muted)">Sistolik Kan Basıncı (Büyük tansiyon - mmHg)</span>
-              <span style="font-family:var(--mono);color:var(--accent)">diastolic_bp</span><span style="color:var(--muted)">Diyastolik Kan Basıncı (Küçük tansiyon - mmHg)</span>
-              <span style="font-family:var(--mono);color:var(--accent)">hba1c</span><span style="color:var(--muted)">Kan Şekeri (Glikozillenmiş hemoglobin - %)</span>
-              <span style="font-family:var(--mono);color:var(--accent)">fasting_glucose</span><span style="color:var(--muted)">Açlık Kan Şekeri (mg/dl)</span>
+          <div class="card-header">
+            <h2 class="card-title">Girdi Özellikleri</h2>
+            <span class="card-meta">8 PARAMETRE</span>
+          </div>
+          <div class="feature-list">
+            <div class="feature-row">
+              <span class="feature-code">age</span>
+              <span class="feature-desc">Anne adayı yaşı (yıl)</span>
+              <span class="feature-ref">18 – 35 yıl</span>
+            </div>
+            <div class="feature-row">
+              <span class="feature-code">body_temp</span>
+              <span class="feature-desc">Vücut sıcaklığı (°F)</span>
+              <span class="feature-ref">97.7 – 99.5 °F</span>
+            </div>
+            <div class="feature-row">
+              <span class="feature-code">heart_rate</span>
+              <span class="feature-desc">Kalp atış hızı (bpm)</span>
+              <span class="feature-ref">60 – 100 bpm</span>
+            </div>
+            <div class="feature-row">
+              <span class="feature-code">systolic_bp</span>
+              <span class="feature-desc">Sistolik kan basıncı (mmHg)</span>
+              <span class="feature-ref">90 – 120 mmHg</span>
+            </div>
+            <div class="feature-row">
+              <span class="feature-code">diastolic_bp</span>
+              <span class="feature-desc">Diyastolik kan basıncı (mmHg)</span>
+              <span class="feature-ref">60 – 80 mmHg</span>
+            </div>
+            <div class="feature-row">
+              <span class="feature-code">bmi</span>
+              <span class="feature-desc">Vücut kitle indeksi (kg/m²)</span>
+              <span class="feature-ref">18.5 – 24.9</span>
+            </div>
+            <div class="feature-row">
+              <span class="feature-code">hba1c</span>
+              <span class="feature-desc">Glikozillenmiş hemoglobin (%)</span>
+              <span class="feature-ref">&lt; 5.7 %</span>
+            </div>
+            <div class="feature-row">
+              <span class="feature-code">fasting_glucose</span>
+              <span class="feature-desc">Açlık kan şekeri (mg/dL)</span>
+              <span class="feature-ref">70 – 99 mg/dL</span>
             </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
-
+  </section>
 </main>
 
+<footer class="site-footer">
+  Maternal AI · M10_relu_rmsprop_6layer_800ep · Yalnızca araştırma ve eğitim amaçlıdır, klinik karar desteği yerine geçmez.
+</footer>
+
 <script>
-// ── TAB SWITCH ──
-function showTab(id) {
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + id).classList.add('active');
-  event.target.classList.add('active');
-  if (id === 'models') renderModelsTable();
-}
+(function () {
+  'use strict';
 
-// ── LABEL LIVE UPDATE ──
-function lbl(inputId, labelId, suffix) {
-  const v = document.getElementById(inputId).value;
-  document.getElementById(labelId).textContent = v ? v + suffix : '—';
-}
+  const FIELD_CONFIG = [
+    { id: 'age',             min: 15,   max: 65,  step: 1,   defaultVal: 28 },
+    { id: 'bmi',             min: 15,   max: 50,  step: 0.1, defaultVal: 24.5 },
+    { id: 'body_temp',       min: 95,   max: 105, step: 0.1, defaultVal: 98.6 },
+    { id: 'heart_rate',      min: 50,   max: 150, step: 1,   defaultVal: 75 },
+    { id: 'systolic_bp',     min: 80,   max: 200, step: 1,   defaultVal: 120 },
+    { id: 'diastolic_bp',    min: 40,   max: 130, step: 1,   defaultVal: 80 },
+    { id: 'hba1c',           min: 3.5,  max: 15,  step: 0.1, defaultVal: 5.5 },
+    { id: 'fasting_glucose', min: 50,   max: 300, step: 1,   defaultVal: 90 }
+  ];
 
-// ── MODELS TABLE ──
-const ALL_MODELS = [
-  {"name":"M10_relu_rmsprop_6layer_800ep","hidden_layers":"[256, 128, 96, 64, 32, 16]","activation":"relu","optimizer":"rmsprop","lr":0.0003,"dropout":0.25,"batch_norm":true,"epochs":800,"threshold":0.5266,"accuracy":0.9697,"precision":0.9540,"recall":0.9563,"f1":0.9552,"roc_auc":0.9964},
-  {"name":"M7_relu_adam_4layer_500ep","hidden_layers":"[128, 64, 32, 16]","activation":"relu","optimizer":"adam","lr":0.0005,"dropout":0.20,"batch_norm":true,"epochs":500,"threshold":0.5769,"accuracy":0.9689,"precision":0.9746,"recall":0.9320,"f1":0.9529,"roc_auc":0.9958},
-  {"name":"M4_classic_tanh_sgd_300ep","hidden_layers":"[32, 16]","activation":"tanh","optimizer":"sgd","lr":0.0100,"dropout":0.10,"batch_norm":false,"epochs":300,"threshold":0.5987,"accuracy":0.9615,"precision":0.9484,"recall":0.9369,"f1":0.9426,"roc_auc":0.9928},
-  {"name":"M5_elu_rmsprop_3layer_400ep","hidden_layers":"[64, 32, 16]","activation":"elu","optimizer":"rmsprop","lr":0.0010,"dropout":0.15,"batch_norm":true,"epochs":400,"threshold":0.5354,"accuracy":0.9590,"precision":0.9480,"recall":0.9296,"f1":0.9387,"roc_auc":0.9920},
-  {"name":"M8_leakyrelu_adam_4layer_500ep","hidden_layers":"[128, 64, 32, 16]","activation":"leakyrelu","optimizer":"adam","lr":0.0005,"dropout":0.20,"batch_norm":true,"epochs":500,"threshold":0.4885,"accuracy":0.9574,"precision":0.9433,"recall":0.9296,"f1":0.9364,"roc_auc":0.9943},
-  {"name":"M9_relu_adam_5layer_700ep","hidden_layers":"[128, 96, 64, 32, 16]","activation":"relu","optimizer":"adam","lr":0.0003,"dropout":0.25,"batch_norm":true,"epochs":700,"threshold":0.4782,"accuracy":0.9566,"precision":0.9284,"recall":0.9442,"f1":0.9362,"roc_auc":0.9931},
-  {"name":"M3_classic_relu_adam_300ep","hidden_layers":"[32, 16]","activation":"relu","optimizer":"adam","lr":0.0010,"dropout":0.10,"batch_norm":true,"epochs":300,"threshold":0.6193,"accuracy":0.9533,"precision":0.9494,"recall":0.9102,"f1":0.9294,"roc_auc":0.9916},
-  {"name":"M6_relu_adam_3layer_500ep","hidden_layers":"[64, 32, 16]","activation":"relu","optimizer":"adam","lr":0.0005,"dropout":0.20,"batch_norm":true,"epochs":500,"threshold":0.5596,"accuracy":0.9517,"precision":0.9294,"recall":0.9272,"f1":0.9283,"roc_auc":0.9913},
-  {"name":"M2_small_relu_adam_200ep","hidden_layers":"[16]","activation":"relu","optimizer":"adam","lr":0.0010,"dropout":0.00,"batch_norm":false,"epochs":200,"threshold":0.5814,"accuracy":0.9500,"precision":0.9398,"recall":0.9102,"f1":0.9248,"roc_auc":0.9849},
-  {"name":"M1_small_relu_adam_100ep","hidden_layers":"[8]","activation":"relu","optimizer":"adam","lr":0.0010,"dropout":0.00,"batch_norm":false,"epochs":100,"threshold":0.4321,"accuracy":0.8952,"precision":0.8087,"recall":0.9029,"f1":0.8532,"roc_auc":0.9694}
-];
+  let modelsLoaded = false;
 
-function renderModelsTable() {
-  const tbody = document.getElementById('models-tbody');
-  if (tbody.children.length > 0) return;
-  ALL_MODELS.forEach((m, i) => {
-    const best = i === 0;
-    const row = document.createElement('tr');
-    if (best) row.className = 'best-row';
-    const bar = (v, max=1) => `<div class="bar-cell"><div class="mini-bar" style="width:${Math.round(v/max*80)}px"></div><span class="num-val">${v.toFixed(4)}</span></div>`;
-    row.innerHTML = `
-      <td style="font-family:var(--mono);font-size:11px;">${m.name}${best ? '<span class="best-badge">BEST</span>' : ''}</td>
-      <td style="font-family:var(--mono);font-size:11px;color:var(--muted)">${m.hidden_layers}</td>
-      <td style="font-family:var(--mono);font-size:11px;">${m.activation}</td>
-      <td style="font-family:var(--mono);font-size:11px;">${m.optimizer}</td>
-      <td>${bar(m.accuracy)}</td>
-      <td>${bar(m.f1)}</td>
-      <td>${bar(m.roc_auc)}</td>
-      <td>${bar(m.precision)}</td>
-      <td>${bar(m.recall)}</td>
-    `;
-    tbody.appendChild(row);
+  // ── TABS ──
+  const tabButtons = document.querySelectorAll('.tab-btn');
+  const tabPanels  = document.querySelectorAll('.tab-panel');
+
+  tabButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      tabButtons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      tabPanels.forEach((p) => {
+        p.classList.toggle('active', p.id === 'tab-' + target);
+      });
+      if (target === 'models' && !modelsLoaded) {
+        loadModelsTable();
+      }
+    });
   });
-}
 
-// ── PREDICTION ──
-async function runPrediction() {
-  // GÜNCELLENEN DEĞİŞKENLER
-  const fields = ['patient_id', 'age', 'sex', 'body_temp', 'heart_rate', 'systolic_bp', 'diastolic_bp', 'bmi', 'hba1c', 'fasting_glucose'];
-  const data = {};
-  for (const f of fields) {
-    const v = document.getElementById(f).value;
-    if (v === '' || v === null) {
-      alert(`Lütfen tüm alanları doldurun: "${f}" eksik.`);
+  // ── SYNCED SLIDERS & NUMBER INPUTS ──
+  function updateRangeFill(rangeEl) {
+    const min = parseFloat(rangeEl.min);
+    const max = parseFloat(rangeEl.max);
+    const val = parseFloat(rangeEl.value);
+    const pct = Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
+    rangeEl.style.background = `linear-gradient(90deg, #00FF88 ${pct}%, #2E2E36 ${pct}%)`;
+  }
+
+  function validateField(cfg) {
+    const numEl   = document.getElementById(cfg.id);
+    const wrapEl  = numEl.closest('.field');
+    const raw     = numEl.value.trim();
+    const val     = parseFloat(raw);
+    const isValid = raw !== '' && Number.isFinite(val) && val >= cfg.min && val <= cfg.max;
+    wrapEl.classList.toggle('invalid', !isValid);
+    numEl.setAttribute('aria-invalid', isValid ? 'false' : 'true');
+    return isValid;
+  }
+
+  FIELD_CONFIG.forEach((cfg) => {
+    const numEl   = document.getElementById(cfg.id);
+    const rangeEl = document.getElementById(cfg.id + '-range');
+
+    updateRangeFill(rangeEl);
+
+    rangeEl.addEventListener('input', () => {
+      numEl.value = rangeEl.value;
+      updateRangeFill(rangeEl);
+      validateField(cfg);
+    });
+
+    numEl.addEventListener('input', () => {
+      const val = parseFloat(numEl.value);
+      if (Number.isFinite(val)) {
+        const clamped = Math.max(cfg.min, Math.min(cfg.max, val));
+        rangeEl.value = clamped;
+        updateRangeFill(rangeEl);
+      }
+      validateField(cfg);
+    });
+  });
+
+  // ── RESET ──
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    FIELD_CONFIG.forEach((cfg) => {
+      const numEl   = document.getElementById(cfg.id);
+      const rangeEl = document.getElementById(cfg.id + '-range');
+      numEl.value   = cfg.defaultVal;
+      rangeEl.value = cfg.defaultVal;
+      updateRangeFill(rangeEl);
+      validateField(cfg);
+    });
+    hideFormAlert();
+  });
+
+  function showFormAlert(msg) {
+    const el = document.getElementById('form-alert');
+    el.textContent = msg;
+    el.classList.add('visible');
+  }
+
+  function hideFormAlert() {
+    const el = document.getElementById('form-alert');
+    el.textContent = '';
+    el.classList.remove('visible');
+  }
+
+  // ── RESULT STATE HELPERS ──
+  function setResultView(mode, errorText) {
+    document.getElementById('state-idle').style.display = mode === 'idle' ? 'flex' : 'none';
+    document.getElementById('state-loading').classList.toggle('visible', mode === 'loading');
+    document.getElementById('state-result').classList.toggle('visible', mode === 'result');
+
+    const errEl = document.getElementById('state-error');
+    if (mode === 'error') {
+      errEl.textContent = errorText || 'Tahmin sırasında beklenmeyen bir hata oluştu.';
+      errEl.classList.add('visible');
+    } else {
+      errEl.textContent = '';
+      errEl.classList.remove('visible');
+    }
+
+    const metaMap = {
+      idle: 'BEKLİYOR',
+      loading: 'İŞLENİYOR',
+      result: 'TAMAMLANDI',
+      error: 'HATA'
+    };
+    document.getElementById('result-meta').textContent = metaMap[mode] || 'BEKLİYOR';
+  }
+
+  // ── PREDICT SUBMIT ──
+  const form = document.getElementById('predict-form');
+  const submitBtn = document.getElementById('submit-btn');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideFormAlert();
+
+    let firstInvalid = null;
+    const payload = {};
+
+    for (const cfg of FIELD_CONFIG) {
+      const ok = validateField(cfg);
+      if (!ok) {
+        if (!firstInvalid) firstInvalid = document.getElementById(cfg.id);
+      } else {
+        payload[cfg.id] = parseFloat(document.getElementById(cfg.id).value);
+      }
+    }
+
+    if (firstInvalid) {
+      showFormAlert('Lütfen kırmızı ile işaretlenen alanlara geçerli aralıkta değerler girin.');
+      firstInvalid.focus();
       return;
     }
-    // Patient ID metin olarak (string) kalmalı, geri kalan sayı (float)
-    data[f] = (f === 'patient_id') ? v : parseFloat(v);
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Analiz ediliyor...';
+    setResultView('loading');
+
+    try {
+      const res = await fetch('/api/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        throw new Error(data.error || `Sunucu hatası (HTTP ${res.status})`);
+      }
+
+      renderPredictionResult(data);
+      setResultView('result');
+    } catch (err) {
+      setResultView('error', 'Tahmin alınamadı: ' + err.message);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Risk Analizini Çalıştır';
+    }
+  });
+
+  function renderPredictionResult(result) {
+    const pct       = Number(result.probability);
+    const clamped   = Math.max(0, Math.min(100, pct));
+    const threshold = Number(result.threshold);
+    const thrPct    = threshold * 100;
+    const levelKey  = (result.risk_level || 'LOW').toUpperCase();
+
+    const riskStyles = {
+      LOW: {
+        cls: 'low',
+        badge: 'DÜŞÜK RİSK',
+        color: '#00FF88',
+        levelText: 'Düşük',
+        guidance: 'Girilen parametreler mevcut model eşiğine göre düşük risk bölgesindedir. Rutin takip önerilir.'
+      },
+      MEDIUM: {
+        cls: 'medium',
+        badge: 'ORTA RİSK',
+        color: '#FFB020',
+        levelText: 'Orta',
+        guidance: 'Parametreler orta risk bölgesindedir. Yakın izlem ve uzman hekim değerlendirmesi önerilir.'
+      },
+      HIGH: {
+        cls: 'high',
+        badge: 'YÜKSEK RİSK',
+        color: '#FF4545',
+        levelText: 'Yüksek',
+        guidance: 'Parametreler yüksek risk bölgesindedir. Gecikmeden uzman hekim değerlendirmesi önerilir.'
+      }
+    };
+
+    const style = riskStyles[levelKey] || riskStyles.LOW;
+
+    document.getElementById('res-pct').textContent = '%' + pct.toFixed(2);
+
+    const badge = document.getElementById('res-badge');
+    badge.className = 'risk-badge ' + style.cls;
+    badge.textContent = style.badge;
+
+    const bar = document.getElementById('res-bar');
+    bar.style.width = clamped + '%';
+    bar.style.backgroundColor = style.color;
+
+    document.getElementById('res-threshold-marker').style.left = thrPct.toFixed(2) + '%';
+    document.getElementById('res-threshold-label').textContent = 'Eşik: %' + thrPct.toFixed(2);
+
+    const verdictBox = document.getElementById('res-verdict-box');
+    verdictBox.className = 'verdict-box ' + style.cls;
+    document.getElementById('res-label').textContent = result.label;
+    document.getElementById('res-guidance').textContent = style.guidance;
+
+    document.getElementById('res-pred').textContent  = result.prediction === 1 ? 'Pozitif (1)' : 'Negatif (0)';
+    document.getElementById('res-thr').textContent   = '%' + thrPct.toFixed(2);
+    document.getElementById('res-raw').textContent   = (pct / 100).toFixed(4);
+    document.getElementById('res-level').textContent = style.levelText;
   }
 
-  // Show spinner
-  document.getElementById('result-idle').style.display = 'none';
-  document.getElementById('result-output').classList.remove('visible');
-  document.getElementById('spinner').style.display = 'block';
+  // ── LOAD MODEL INFO FROM /api/model-info ──
+  async function loadModelInfo() {
+    try {
+      const res = await fetch('/api/model-info');
+      if (!res.ok) return;
+      const info = await res.json();
 
-  try {
-    const res = await fetch('/api/predict', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    });
-    const result = await res.json();
+      document.getElementById('m-accuracy').textContent  = '%' + (info.accuracy * 100).toFixed(2);
+      document.getElementById('m-auc').textContent       = Number(info.roc_auc).toFixed(4);
+      document.getElementById('m-f1').textContent        = Number(info.f1).toFixed(4);
+      document.getElementById('m-threshold').textContent = '%' + (info.best_threshold * 100).toFixed(2);
 
-    if (result.error) throw new Error(result.error);
+      document.getElementById('arch-model-name').textContent = info.name;
+      document.getElementById('arch-threshold').textContent  = Number(info.best_threshold).toFixed(4);
 
-    // Hide spinner, show output
-    document.getElementById('spinner').style.display = 'none';
-    document.getElementById('result-output').classList.add('visible');
-
-    // Animate gauge
-    const pct = result.probability;
-    const offset = 235 - (pct / 100) * 235;
-    const fill = document.getElementById('gauge-fill');
-    fill.style.strokeDashoffset = offset;
-    fill.style.stroke = pct >= 60 ? '#ff4c6a' : (pct >= 35 ? '#ffd166' : '#00ff9d');
-    document.getElementById('gauge-pct').textContent = pct.toFixed(1) + '%';
-
-    // Verdict
-    const verdict = document.getElementById('verdict-box');
-    verdict.className = 'verdict ' + (result.prediction === 1 ? 'positive' : 'negative');
-    verdict.textContent = result.label;
-
-    // Risk bar
-    const bar = document.getElementById('risk-bar');
-    bar.style.width = pct + '%';
-    bar.style.background = pct >= 60
-      ? 'linear-gradient(90deg,#ff4c6a,#ff1a40)'
-      : pct >= 35
-        ? 'linear-gradient(90deg,#ffd166,#ff8c00)'
-        : 'linear-gradient(90deg,#00ff9d,#00d4ff)';
-
-    // Details
-    document.getElementById('d-prob').textContent = pct.toFixed(2) + '%';
-    document.getElementById('d-pred').textContent = result.prediction === 1 ? 'POZİTİF (1)' : 'NEGATİF (0)';
-    document.getElementById('d-thr').textContent = (result.threshold * 100).toFixed(2) + '%';
-    const riskMap = { HIGH: '🔴 YÜKSEK', MEDIUM: '🟡 ORTA', LOW: '🟢 DÜŞÜK' };
-    document.getElementById('d-risk').textContent = riskMap[result.risk_level] || result.risk_level;
-
-  } catch(e) {
-    document.getElementById('spinner').style.display = 'none';
-    document.getElementById('result-idle').style.display = 'flex';
-    alert('Tahmin hatası: ' + e.message);
+      document.getElementById('hp-optimizer').textContent = String(info.optimizer).toUpperCase();
+      document.getElementById('hp-lr').textContent        = String(info.learning_rate);
+      document.getElementById('hp-epochs').textContent    = String(info.epochs);
+      document.getElementById('hp-dropout').textContent   = String(info.dropout_rate);
+      document.getElementById('hp-bn').textContent        = info.batch_norm ? 'Aktif' : 'Kapalı';
+      document.getElementById('hp-act').textContent       = String(info.activation).toUpperCase();
+    } catch (_) {
+      // Initial static values remain displayed as fallback
+    }
   }
-}
+
+  // ── LOAD MODELS TABLE FROM /api/models ──
+  async function loadModelsTable() {
+    const tbody = document.getElementById('models-tbody');
+    try {
+      const res = await fetch('/api/models');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const models = await res.json();
+
+      document.getElementById('models-count').textContent = models.length + ' MODEL';
+      tbody.innerHTML = '';
+
+      const makeBar = (val) => {
+        const w = Math.max(0, Math.min(100, val * 100)).toFixed(1);
+        return `
+          <div class="bar-cell">
+            <div class="mini-track"><div class="mini-fill" style="width:${w}%"></div></div>
+            <span class="mono" style="font-size:12px;">${Number(val).toFixed(4)}</span>
+          </div>
+        `;
+      };
+
+      models.forEach((m, idx) => {
+        const isBest = idx === 0;
+        const tr = document.createElement('tr');
+        if (isBest) tr.className = 'best-row';
+        tr.innerHTML = `
+          <td class="mono" style="font-size:12px; white-space:nowrap;">
+            ${m.name}${isBest ? '<span class="best-tag">EN İYİ</span>' : ''}
+          </td>
+          <td class="mono" style="font-size:12px; color:var(--text-muted); white-space:nowrap;">${m.hidden_layers}</td>
+          <td class="mono" style="font-size:12px;">${m.activation}</td>
+          <td class="mono" style="font-size:12px;">${m.optimizer}</td>
+          <td>${makeBar(m.accuracy)}</td>
+          <td>${makeBar(m.f1)}</td>
+          <td>${makeBar(m.roc_auc)}</td>
+          <td>${makeBar(m.precision)}</td>
+          <td>${makeBar(m.recall)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      modelsLoaded = true;
+    } catch (err) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="9" style="color: var(--risk-high); text-align: center; padding: 24px;">
+            Model listesi yüklenemedi: ${err.message}
+          </td>
+        </tr>
+      `;
+    }
+  }
+
+  loadModelInfo();
+})();
 </script>
-
 </body>
 </html>
